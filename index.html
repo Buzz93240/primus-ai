@@ -886,7 +886,17 @@
 
     // ---------- ENVIRONMENT CONFIG ----------
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : {
+          apiKey: "AIzaSyAUEj55nTc8OVjHX_iTTj7KQ93JGuWhs2I",
+          authDomain: "primus-ai-c1cac.firebaseapp.com",
+          projectId: "primus-ai-c1cac",
+          storageBucket: "primus-ai-c1cac.firebasestorage.app",
+          messagingSenderId: "952570062786",
+          appId: "1:952570062786:web:e4eb7784087ba0e47f985b",
+          measurementId: "G-EC98SZ0RMV"
+        };
     const apiKey = ""; // Leave empty; runtime automatically injects the Gemini API key.
 
     let app, auth, db;
@@ -1073,6 +1083,76 @@
         btn.textContent = 'Sign In';
       }
     }
+
+    // ---------- AUTHENTICATION MODAL & HANDLERS ----------
+    window.openAuthModal = () => {
+      const errEl = document.getElementById('auth-error');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+      document.getElementById('auth-modal')?.classList.remove('hidden');
+    };
+
+    window.handleGoogleSignIn = async () => {
+      const errEl = document.getElementById('auth-error');
+      if (!auth) {
+        errEl.textContent = 'Authentication is unavailable in local mode.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        errEl.classList.add('hidden');
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        document.getElementById('auth-modal').classList.add('hidden');
+        showToast('Signed in with Google!');
+      } catch (err) {
+        if (err.code === 'auth/unauthorized-domain') {
+          errEl.textContent = `Domain "${window.location.hostname}" is not authorized for Google Sign-In. Add it in Firebase Console → Authentication → Settings → Authorized domains, or use Email Sign-In below.`;
+        } else {
+          console.error('Google sign-in error:', err);
+          errEl.textContent = err.message || 'Could not sign in with Google.';
+        }
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    window.handleEmailAuth = async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('auth-error');
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+
+      if (!auth) {
+        errEl.textContent = 'Authentication is unavailable in local mode.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        errEl.classList.add('hidden');
+        await signInWithEmailAndPassword(auth, email, password);
+        document.getElementById('auth-modal').classList.add('hidden');
+        showToast('Signed in successfully!');
+      } catch (signInErr) {
+        // If user does not exist yet, automatically create their account
+        if (signInErr.code === 'auth/user-not-found' || signInErr.code === 'auth/invalid-credential') {
+          try {
+            await createUserWithEmailAndPassword(auth, email, password);
+            document.getElementById('auth-modal').classList.add('hidden');
+            showToast('Account created & signed in!');
+            return;
+          } catch (signUpErr) {
+            errEl.textContent = signUpErr.message || 'Could not create account.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+        }
+        errEl.textContent = signInErr.message || 'Authentication failed.';
+        errEl.classList.remove('hidden');
+      }
+    };
 
     async function loadUserProfile(uid) {
       if (!db) return;
