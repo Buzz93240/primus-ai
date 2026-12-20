@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Primus AI — AI Internship Copilot for Students Worldwide</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              400: '#818CF8',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA',
+              900: '#312E81',
+              950: '#1E1B4B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Load PDF.js for client-side PDF resume parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090D16;
+      color: #F1F5F9;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .keyword-hl {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 0.05rem 0.35rem;
+      border-radius: 0.3rem;
+      font-weight: 600;
+    }
+    /* Custom dark scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #090D16; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-500/40 selection:text-white">
+
+  <!-- ==================== GLOBAL TOP NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 bg-[#090D16]/85 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button onclick="switchMainView('landing')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-indigo-700 text-white flex items-center justify-center shadow-lg shadow-brand-600/25 group-hover:scale-105 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-extrabold text-white text-lg tracking-tight">Primus<span class="text-brand-400"> AI</span></span>
+          <span class="hidden sm:inline-block ml-1.5 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-500/15 text-brand-400 border border-brand-500/30 align-middle">Live</span>
+        </div>
+      </button>
+
+      <!-- Center View Switcher -->
+      <nav class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800" aria-label="Main view switcher">
+        <button id="nav-landing-btn" onclick="switchMainView('landing')"
+          class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-slate-800 text-white shadow-sm">
+          Landing
+        </button>
+        <button id="nav-app-btn" onclick="switchMainView('app')"
+          class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white flex items-center gap-1.5">
+          <span>Dashboard</span>
+          <span id="nav-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        </button>
+      </nav>
+
+      <!-- Right Auth & Plan Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="header-plan-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">
+          Free Plan
+        </span>
+        <button id="header-auth-btn" onclick="openAuthModal()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white border border-slate-700 hover:border-slate-500 bg-slate-900 transition whitespace-nowrap">
+          Sign In
+        </button>
+        <button onclick="openCheckoutModal('season')" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-md shadow-brand-600/20 transition whitespace-nowrap">
+          Upgrade
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: LANDING PAGE ==================== -->
+  <main id="view-landing" class="flex-1">
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden border-b border-slate-800/70">
+      <div class="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[820px] h-[420px] bg-brand-600/20 rounded-full blur-[110px]"></div>
+
+      <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 sm:pt-24 sm:pb-28 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-300 text-xs sm:text-sm font-semibold mb-7">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Now open for early access — Summer 2027 Internship Cycle
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1] mb-6">
+          Stop sending 300 applications <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 via-indigo-300 to-cyan-300">into the void.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg lg:text-xl text-slate-300/90 max-w-2xl mx-auto leading-relaxed mb-10">
+          Get instant alerts when top internships drop, tailor your resume to beat ATS filters in 10 seconds, and track every application in one place—built specifically for college &amp; university students.
+        </p>
+
+        <!-- Hero Waitlist Form -->
+        <div id="waitlist-container" class="max-w-xl mx-auto">
+          <form id="waitlist-form" onsubmit="handleWaitlistSubmit(event, 'hero')" class="flex flex-col sm:flex-row gap-2.5 p-2 bg-slate-900/90 rounded-2xl shadow-2xl border border-slate-700/80">
+            <input id="waitlist-email-hero" type="email" required placeholder="Enter your university email"
+              class="flex-1 px-4 py-3 text-sm sm:text-base text-white placeholder-slate-500 bg-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+            <button id="waitlist-submit-hero" type="submit"
+              class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-brand-600/25 transition whitespace-nowrap flex items-center justify-center gap-2">
+              Join the Waitlist (Free)
+            </button>
+          </form>
+          <p class="text-xs text-slate-400 mt-3.5">
+            No spam. Saved directly to our early-access database.
+            <button type="button" onclick="switchMainView('app')" class="text-brand-400 font-semibold hover:text-brand-300 hover:underline ml-1">
+              Open App Dashboard &rarr;
+            </button>
+          </p>
+        </div>
+
+        <!-- Waitlist Confirmation State -->
+        <div id="waitlist-success" class="hidden max-w-xl mx-auto glass-card rounded-2xl p-6 border-emerald-500/40 text-left fade-in">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-500/30">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-white text-base">You're on the early access list!</h3>
+              <p class="text-sm text-slate-300 mt-1">
+                Reserved for <span id="waitlist-confirmed-email" class="font-semibold text-emerald-300"></span>.
+              </p>
+              <form id="waitlist-bonus-form" onsubmit="handleBonusSubmit(event)" class="mt-4 pt-4 border-t border-slate-800">
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                  Bonus (optional): What's your major and target industry?
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="waitlist-bonus-input" type="text" placeholder="e.g., CS Sophomore — Software Engineering / Finance"
+                    class="flex-1 px-3.5 py-2.5 text-sm text-white bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                  <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition whitespace-nowrap">
+                    Save &amp; Enter App
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEM SECTION -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-400">The Reality</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
+          Landing an internship shouldn't feel like a full-time job.
+        </h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-6 hover:border-slate-600 transition">
+          <div class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center mb-4 border border-rose-500/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Too slow to apply</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            By the time an offer hits LinkedIn, it already has 1,000+ applicants. Recruiters often only review the first 100 resumes submitted.
+          </p>
+        </div>
+        <div class="glass-card rounded-2xl p-6 hover:border-slate-600 transition">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center mb-4 border border-amber-500/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Endless resume tweaking</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Manually rewriting bullet points to match keywords for every single job description takes hours—and still misses ATS filters.
+          </p>
+        </div>
+        <div class="glass-card rounded-2xl p-6 hover:border-slate-600 transition">
+          <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center mb-4 border border-indigo-500/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Ghosting &amp; chaos</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Losing track of spreadsheets, online assessments, deadlines, and alumni follow-ups drains your energy during exams.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLUTION SECTION -->
+    <section class="bg-slate-900/50 border-y border-slate-800/80 py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">The Solution</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
+            Your unfair advantage for internship season.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card p-6 rounded-2xl flex flex-col">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-brand-600 text-white font-bold text-sm mb-4">1</div>
+            <h3 class="text-lg font-bold text-white mb-2">Early-Bird Alerts</h3>
+            <p class="text-sm text-slate-400 leading-relaxed flex-1">
+              Filter fresh internships worldwide by industry, remote/location, and visa sponsorship. Save to your tracker or tailor in 1 click.
+            </p>
+            <button onclick="switchMainView('app'); switchDashTab('alerts')" class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300">
+              Try Early-Bird Alerts &rarr;
+            </button>
+          </div>
+
+          <div class="glass-card p-6 rounded-2xl flex flex-col">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-brand-600 text-white font-bold text-sm mb-4">2</div>
+            <h3 class="text-lg font-bold text-white mb-2">Gemini AI ATS Resume Tailor</h3>
+            <p class="text-sm text-slate-400 leading-relaxed flex-1">
+              Save your master resume once. Paste any job description and Gemini identifies missing ATS keywords and rewrites 3–5 honest, high-impact bullets.
+            </p>
+            <button onclick="switchMainView('app'); switchDashTab('tailor')" class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300">
+              Try ATS Tailor &rarr;
+            </button>
+          </div>
+
+          <div class="glass-card p-6 rounded-2xl flex flex-col">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-brand-600 text-white font-bold text-sm mb-4">3</div>
+            <h3 class="text-lg font-bold text-white mb-2">Cloud Tracker &amp; Alumni Outreach</h3>
+            <p class="text-sm text-slate-400 leading-relaxed flex-1">
+              Every application persists securely in your account, with AI-drafted LinkedIn connection messages tailored to your target company and role.
+            </p>
+            <button onclick="switchMainView('app'); switchDashTab('tracker')" class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300">
+              Open Tracker &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING SECTION -->
+    <section id="pricing" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-400">Simple Pricing</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
+          Student-budget friendly. Zero annual lock-in.
+        </h2>
+        <p class="text-slate-400 mt-3 text-sm sm:text-base">
+          Cancel in 2 clicks anytime. Landing one internship pays for Primus AI 50x over.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch max-w-5xl mx-auto">
+        <!-- Free Plan -->
+        <div class="glass-card rounded-2xl p-7 flex flex-col">
+          <h3 class="text-lg font-bold text-white">Free</h3>
+          <p class="text-sm text-slate-400 mt-1">Try the core workflow</p>
+          <div class="mt-5 mb-6 flex items-baseline gap-1">
+            <span class="text-4xl font-extrabold text-white">$0</span>
+            <span class="text-sm text-slate-400">/mo</span>
+          </div>
+          <ul class="space-y-3 text-sm text-slate-300 flex-1 mb-7">
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> Unlimited cloud application tracking</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> 3 Gemini AI resume tailors</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> Saved master resume</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> Visa sponsorship badge filter</li>
+          </ul>
+          <button onclick="switchMainView('app')" class="w-full py-3 rounded-xl font-semibold text-sm border border-slate-700 text-slate-200 hover:bg-slate-800 transition">
+            Start Free
+          </button>
+        </div>
+
+        <!-- Pro Monthly -->
+        <div class="glass-card rounded-2xl p-7 flex flex-col">
+          <h3 class="text-lg font-bold text-white">Pro Monthly</h3>
+          <p class="text-sm text-slate-400 mt-1">Flexible month-to-month</p>
+          <div class="mt-5 mb-6 flex items-baseline gap-1">
+            <span class="text-4xl font-extrabold text-white">$19</span>
+            <span class="text-sm text-slate-400">/mo</span>
+          </div>
+          <ul class="space-y-3 text-sm text-slate-300 flex-1 mb-7">
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> <strong>Unlimited</strong> Gemini AI resume tailors</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> Unlimited AI alumni outreach DMs</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> Instant Early-Bird Alerts</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> Cancel anytime in 2 clicks</li>
+          </ul>
+          <button onclick="openCheckoutModal('monthly')" class="w-full py-3 rounded-xl font-semibold text-sm bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white transition">
+            Choose Monthly ($19)
+          </button>
+        </div>
+
+        <!-- Season Pass -->
+        <div class="relative bg-gradient-to-b from-brand-950/90 to-slate-900 rounded-2xl p-7 border-2 border-brand-500 shadow-2xl shadow-brand-600/20 flex flex-col">
+          <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-brand-600 text-white text-xs font-bold uppercase tracking-wide shadow">
+            Best Value — Season Sprint
+          </span>
+          <h3 class="text-lg font-bold text-white">Season Pass</h3>
+          <p class="text-sm text-brand-200/80 mt-1">Full 3-month recruiting sprint</p>
+          <div class="mt-5 mb-6 flex items-baseline gap-1.5">
+            <span class="text-4xl font-extrabold text-white">$49</span>
+            <span class="text-sm text-slate-300">for 3 months</span>
+          </div>
+          <ul class="space-y-3 text-sm text-slate-200 flex-1 mb-7">
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> Everything in Pro Monthly</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> One-time payment (~$16/mo)</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> Priority visa-sponsor alerts</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">&#10003;</span> No auto-renewal surprise</li>
+          </ul>
+          <button onclick="openCheckoutModal('season')" class="w-full py-3 rounded-xl font-semibold text-sm bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-600/25 transition">
+            Get Season Pass ($49)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINI FAQ -->
+    <section class="border-t border-slate-800/80 py-16">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">FAQ</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">Built for students, not recruiters.</h2>
+        </div>
+        <div class="space-y-4">
+          <div class="glass-card p-5 rounded-2xl">
+            <h3 class="font-bold text-white text-base">Will it lie or fabricate experience on my resume?</h3>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+              Yes! Primus AI is built for students worldwide. Every internship alert highlights whether visa sponsorship is available, with a 1-click filter in your dashboard.
+            </p>
+          </div>
+          <div class="glass-card p-5 rounded-2xl">
+            <h3 class="font-bold text-white text-base">Does it support international students &amp; visa sponsorship?</h3>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+              Yes! Primus AI is built for students worldwide. Every internship alert highlights whether visa sponsorship is available, with a 1-click filter in your dashboard.
+            </p>
+          </div>
+          <div class="glass-card p-5 rounded-2xl">
+            <h3 class="font-bold text-white text-base">Is my data saved if I reload the page?</h3>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+              Yes. Your waitlist signup, master resume, tracked applications, AI usage meter, and Pro plan status are persisted directly in Firebase Firestore.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER WAITLIST & LINKS -->
+    <footer class="bg-slate-950 border-t border-slate-800/80 py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="glass-card rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <h3 class="text-xl font-bold text-white">Ready to land your next internship?</h3>
+            <p class="text-sm text-slate-400 mt-1">Join the Summer 2027 early-access waitlist in 5 seconds.</p>
+          </div>
+          <form onsubmit="handleWaitlistSubmit(event, 'footer')" class="w-full md:w-auto flex flex-col sm:flex-row gap-2.5">
+            <input id="waitlist-email-footer" type="email" required placeholder="Enter your university email"
+              class="sm:w-72 px-4 py-2.5 text-sm text-white placeholder-slate-500 bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+            <button id="waitlist-submit-footer" type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold transition whitespace-nowrap">
+              Claim Early Access
+            </button>
+          </form>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-400 text-xs sm:text-sm">
+          <div class="flex items-center gap-2 text-white font-bold">
+            <span class="w-7 h-7 rounded-lg bg-brand-600 inline-flex items-center justify-center text-xs">PA</span>
+            Primus AI
+            <span class="text-xs font-normal text-slate-500 ml-2">&copy; 2026 Primus AI Inc.</span>
+          </div>
+          <div class="flex items-center gap-6">
+            <button onclick="openLegalModal('terms')" class="hover:text-white transition">Terms of Service</button>
+            <button onclick="openLegalModal('privacy')" class="hover:text-white transition">Privacy Policy</button>
+            <button onclick="openLegalModal('refund')" class="hover:text-white transition">Refund Policy</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== VIEW 2: APP DASHBOARD ==================== -->
+  <main id="view-app" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="flex flex-col lg:flex-row gap-6">
+
+      <!-- Sidebar Navigation -->
+      <aside class="lg:w-64 shrink-0 space-y-4">
+        <div class="glass-card rounded-2xl p-2 lg:p-3 flex lg:flex-col gap-1 overflow-x-auto">
+          <button id="tab-alerts" onclick="switchDashTab('alerts')"
+            class="dash-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-brand-600/20 text-brand-300 border border-brand-500/30">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            Early-Bird Alerts
+          </button>
+          <button id="tab-tailor" onclick="switchDashTab('tailor')"
+            class="dash-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:bg-slate-800/70 hover:text-white border border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            ATS Resume Tailor
+          </button>
+          <button id="tab-tracker" onclick="switchDashTab('tracker')"
+            class="dash-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:bg-slate-800/70 hover:text-white border border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span>Tracker</span>
+            <span id="tracker-count-badge" class="ml-auto px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">0</span>
+          </button>
+          <button id="tab-billing" onclick="switchDashTab('billing')"
+            class="dash-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:bg-slate-800/70 hover:text-white border border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+            Billing &amp; Plan
+          </button>
+        </div>
+
+        <!-- Sidebar Usage & DB Sync Card -->
+        <div class="hidden lg:block glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="text-slate-400">AI Tailors Used</span>
+            <span id="sidebar-usage-text" class="text-white">0 / 3</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="sidebar-usage-bar" class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="sidebar-plan-desc" class="text-xs text-slate-400">Free Plan &bull; 3 tailors left.</p>
+          <button id="sidebar-upgrade-btn" onclick="openCheckoutModal('season')" class="w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition">
+            Upgrade to Pro
+          </button>
+          <div class="pt-2 border-t border-slate-800 flex items-center gap-2 text-[11px] text-slate-400">
+            <span id="db-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="db-sync-label">Connecting...</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Dashboard Panels -->
+      <section class="flex-1 min-w-0">
+        <!-- TAB 1: EARLY-BIRD ALERTS (LIVE SUPPLY & DEMAND ENGINE) -->
+        <div id="panel-alerts" class="dash-panel space-y-5 fade-in">
+          <div class="glass-card p-5 rounded-2xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+                  Early-Bird Alerts
+                  <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Supply &harr; Demand</span>
+                </h1>
+                <p class="text-sm text-slate-400 mt-0.5">Sync live opportunities with Gemini AI and see your real-time match score against your Master Resume.</p>
+              </div>
+              <button id="sync-offers-btn" onclick="syncLiveOffers()"
+                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-brand-600/20 transition flex items-center gap-2 self-start sm:self-auto whitespace-nowrap">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Sync Live Offers</span>
+              </button>
+            </div>
+
+            <!-- Live Sync Query & Profile Context -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-slate-800">
+              <div class="md:col-span-2 relative">
+                <input id="sync-query-input" type="text" placeholder="Search or sync target role (e.g., Software Engineer, Data Science, Quant, Product)..."
+                  oninput="renderAlertsFeed()"
+                  class="w-full pl-9 pr-3.5 py-2 text-sm text-white placeholder-slate-500 bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input id="profile-major-input" type="text" placeholder="Your Major (e.g., CS, Finance)"
+                onchange="saveStudentProfileMeta()"
+                class="px-3.5 py-2 text-sm text-white placeholder-slate-500 bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+            </div>
+
+            <!-- Filters Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <select id="filter-industry" onchange="renderAlertsFeed()"
+                class="px-3.5 py-2 text-sm text-white bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+                <option value="all">All Industries</option>
+                <option value="Software">Software / Tech</option>
+                <option value="Finance">Finance / Quant</option>
+                <option value="Product">Product / Design</option>
+                <option value="Data">Data / AI</option>
+              </select>
+              <select id="filter-location" onchange="renderAlertsFeed()"
+                class="px-3.5 py-2 text-sm text-white bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+                <option value="all">All Locations (Global)</option>
+                <option value="Remote">Remote Friendly</option>
+                <option value="Europe">Europe</option>
+                <option value="North America">North America</option>
+              </select>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-900 border border-slate-700 px-3.5 py-2 rounded-xl">
+                <input id="filter-visa" type="checkbox" onchange="renderAlertsFeed()" class="sr-only peer" />
+                <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 relative transition shrink-0">
+                  <span class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full transition peer-checked:translate-x-4"></span>
+                </div>
+                <span class="text-xs font-medium text-slate-200 truncate">Visa Sponsorship</span>
+              </label>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-900 border border-slate-700 px-3.5 py-2 rounded-xl">
+                <input id="filter-high-match" type="checkbox" onchange="renderAlertsFeed()" class="sr-only peer" />
+                <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-brand-500 relative transition shrink-0">
+                  <span class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full transition peer-checked:translate-x-4"></span>
+                </div>
+                <span class="text-xs font-medium text-slate-200 truncate">&ge; 75% Match Only</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="alerts-empty-resume-banner" class="hidden glass-card rounded-2xl p-4 border-amber-500/40 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs sm:text-sm text-amber-200">
+              <strong>Unlock Live Match Scores:</strong> Save your Master Resume in the ATS Tailor tab to compute exact keyword matches for every internship.
+            </p>
+            <button onclick="switchDashTab('tailor')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold whitespace-nowrap self-start sm:self-auto">
+              Add Master Resume
+            </button>
+          </div>
+
+          <div id="alerts-feed" class="space-y-3.5"></div>
+        </div>
+
+        <!-- TAB 2: GEMINI AI ATS RESUME TAILOR -->
+        <div id="panel-tailor" class="dash-panel hidden space-y-5 fade-in">
+          <div class="glass-card p-5 rounded-2xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-white">Gemini AI ATS Resume Tailor</h1>
+                <p class="text-sm text-slate-400 mt-0.5">Save your master resume to Firestore, paste a job description, and let Gemini optimize your bullets honestly.</p>
+              </div>
+              <span id="tailor-score-badge" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 self-start">
+                ATS Match: --%
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Saved Master Resume -->
+              <div class="flex flex-col space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-xs font-semibold uppercase tracking-wide text-slate-400">Your Master Resume (Saved to Cloud)</label>
+                  <div class="flex items-center gap-3">
+                    <label for="resume-file-input" class="cursor-pointer inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                      </svg>
+                      Import PDF / TXT
+                    </label>
+                    <input id="resume-file-input" type="file" accept=".pdf,.txt" onchange="handleResumeFileUpload(event)" class="hidden" />
+                    <button onclick="saveMasterResume()" id="save-resume-btn" class="text-xs font-semibold text-brand-400 hover:text-brand-300 transition">
+                      Save Resume
+                    </button>
+                  </div>
+                </div>
+                <textarea id="master-resume-input" rows="7" placeholder="Paste your master resume bullets or import a PDF/TXT file..."
+                  class="w-full p-3.5 text-sm text-slate-200 bg-slate-900/90 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40 resize-y"></textarea>
+              </div>
+
+              <!-- Target Job Description -->
+              <div class="flex flex-col space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-semibold uppercase tracking-wide text-slate-400">Target Job Description</label>
+                  <select id="tailor-preset-select" onchange="loadPresetJD()" class="text-xs bg-slate-900 border border-slate-700 text-slate-300 rounded-lg px-2 py-1 focus:outline-none">
+                    <option value="">Load preset role...</option>
+                  </select>
+                </div>
+                <textarea id="target-jd-input" rows="7" placeholder="Paste the internship job description here..."
+                  class="w-full p-3.5 text-sm text-slate-200 bg-slate-900/90 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40 resize-y"></textarea>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <p class="text-xs text-slate-400">
+                Powered by <span class="text-brand-300 font-semibold">Gemini 3 Flash</span> &bull; Never fabricates fake experience.
+              </p>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button id="run-cover-letter-btn" onclick="runCoverLetterGenerator()"
+                  class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-100 text-sm font-semibold transition flex items-center gap-2">
+                  <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <span>1-Click Cover Letter</span>
+                </button>
+                <button id="run-tailor-btn" onclick="runGeminiATSTailor()"
+                  class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold shadow-lg shadow-brand-600/20 transition flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                  </svg>
+                  <span>Tailor Resume with AI</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gemini Result Panel -->
+          <div id="tailor-result-card" class="hidden glass-card p-5 rounded-2xl border-brand-500/40 space-y-4 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-sm font-bold text-white uppercase tracking-wide">AI-Tailored Result</h2>
+              <button onclick="copyTailoredBullets()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-semibold transition">
+                Copy Tailored Bullets
+              </button>
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Missing / Priority ATS Keywords</p>
+              <div id="tailor-keywords-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Rewritten Resume Bullets</p>
+              <ul id="tailor-bullets-output" class="space-y-2.5 text-sm text-slate-200 leading-relaxed"></ul>
+            </div>
+
+            <p id="tailor-summary-note" class="text-xs text-slate-400 pt-2 border-t border-slate-800"></p>
+          </div>
+
+          <!-- Cover Letter Result Panel -->
+          <div id="cover-letter-card" class="hidden glass-card p-5 rounded-2xl border-emerald-500/40 space-y-3 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-sm font-bold text-emerald-300 uppercase tracking-wide">Tailored Cover Letter</h2>
+              <button onclick="copyCoverLetter()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs font-semibold transition">
+                Copy Cover Letter
+              </button>
+            </div>
+            <textarea id="cover-letter-output" rows="10"
+              class="w-full p-4 text-sm text-slate-200 bg-slate-900/90 border border-slate-700 rounded-xl leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/40 resize-y"></textarea>
+          </div>
+        </div>
+
+        <!-- TAB 3: APPLICATION TRACKER (FIRESTORE) -->
+        <div id="panel-tracker" class="dash-panel hidden space-y-5 fade-in">
+          <div class="glass-card p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-white">Application Tracker</h1>
+              <p class="text-sm text-slate-400 mt-0.5">All applications sync live to Firestore. Generate tailored LinkedIn outreach DMs with Gemini.</p>
+            </div>
+            <button onclick="document.getElementById('add-app-form').classList.toggle('hidden')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold transition self-start sm:self-auto">
+              + Add Application
+            </button>
+          </div>
+
+          <!-- Add Application Form -->
+          <form id="add-app-form" onsubmit="handleAddApplication(event)" class="hidden glass-card p-5 rounded-2xl border-brand-500/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 fade-in">
+            <input id="new-app-company" type="text" required placeholder="Company (e.g., Stripe)" class="px-3.5 py-2 text-sm text-white bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+            <input id="new-app-role" type="text" required placeholder="Role (e.g., SWE Intern)" class="px-3.5 py-2 text-sm text-white bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+            <input id="new-app-deadline" type="text" placeholder="Deadline (e.g., Jan 15)" class="px-3.5 py-2 text-sm text-white bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+            <select id="new-app-status" class="px-3.5 py-2 text-sm text-white bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+              <option value="Saved">Saved</option>
+              <option value="Applied">Applied</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+            </select>
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Save</button>
+              <button type="button" onclick="document.getElementById('add-app-form').classList.add('hidden')" class="px-3 py-2 rounded-xl border border-slate-700 text-sm text-slate-300 hover:bg-slate-800">Cancel</button>
+            </div>
+          </form>
+
+          <!-- Responsive Table -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-900/90 border-b border-slate-800 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <th class="px-5 py-3.5">Company &amp; Role</th>
+                    <th class="px-5 py-3.5">Location</th>
+                    <th class="px-5 py-3.5">Match</th>
+                    <th class="px-5 py-3.5">Deadline</th>
+                    <th class="px-5 py-3.5">Status</th>
+                    <th class="px-5 py-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tracker-tbody" class="divide-y divide-slate-800/80 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: BILLING & PLAN -->
+        <div id="panel-billing" class="dash-panel hidden space-y-5 fade-in">
+          <div class="glass-card p-6 rounded-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-400">Current Plan (Synced with Firestore)</span>
+                <h1 id="billing-plan-name" class="text-2xl font-extrabold text-white mt-1">Free Plan</h1>
+                <p id="billing-plan-sub" class="text-sm text-slate-400 mt-0.5">$0/mo &bull; Unlimited tracking + 3 Gemini AI resume tailors.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="billing-primary-btn" onclick="openCheckoutModal('season')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold transition">
+                  Upgrade to Pro ($49 Season)
+                </button>
+                <button onclick="showToast('In production, this launches your Stripe Customer Portal.')" class="px-4 py-2.5 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-300 text-sm font-semibold transition">
+                  Manage Subscription
+                </button>
+                <button id="billing-downgrade-btn" onclick="downgradeToFreeForTest()" class="hidden px-4 py-2.5 rounded-xl border border-rose-500/40 hover:bg-rose-500/15 text-rose-300 text-sm font-semibold transition">
+                  Reset to Free (Test)
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+              <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+                <div class="flex justify-between text-sm font-semibold mb-2">
+                  <span class="text-slate-300">Gemini ATS Tailors Used</span>
+                  <span id="billing-usage-text" class="text-white">0 / 3</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div id="billing-usage-bar" class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+                <p id="billing-usage-note" class="text-xs text-slate-400 mt-2">Upgrade to Pro for unlimited AI tailoring.</p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+                <div class="flex justify-between text-sm font-semibold mb-2">
+                  <span class="text-slate-300">Tracked Applications</span>
+                  <span id="billing-apps-text" class="text-white">0 / Unlimited</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: 22%;"></div>
+                </div>
+                <p class="text-xs text-slate-400 mt-2">Includes Gemini alumni outreach DM drafts.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL: AUTHENTICATION ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-700 overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-white text-sm">Sign In / Create Account</h3>
+        <button onclick="document.getElementById('auth-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-slate-400">Your current session is synced automatically. Sign in with email &amp; password or Google to keep your account across devices.</p>
+        <button onclick="handleGoogleSignIn()" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-semibold text-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-slate-800"></div>
+          <span class="flex-shrink mx-3 text-xs text-slate-500 uppercase">or email</span>
+          <div class="flex-grow border-t border-slate-800"></div>
+        </div>
+        <form onsubmit="handleEmailAuth(event)" class="space-y-3">
+          <input id="auth-email" type="email" required placeholder="student@university.edu" class="w-full px-3.5 py-2.5 text-sm text-white bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+          <input id="auth-password" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full px-3.5 py-2.5 text-sm text-white bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm transition">
+            Sign In / Sign Up
+          </button>
+        </form>
+        <p id="auth-error" class="hidden text-xs text-rose-400 text-center"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: STRIPE CHECKOUT ==================== -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-700 overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-md bg-brand-600 text-white text-xs font-bold flex items-center justify-center">PA</span>
+          <span class="font-bold text-white text-sm">Secure Checkout via Stripe</span>
+        </div>
+        <button onclick="document.getElementById('checkout-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-brand-500/10 border border-brand-500/30">
+          <div>
+            <p id="checkout-plan-title" class="font-bold text-white text-sm">Season Pass (3 Months)</p>
+            <span class="inline-block mt-0.5 text-[11px] font-semibold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full">Student Discount Applied</span>
+          </div>
+          <p id="checkout-plan-price" class="text-xl font-extrabold text-white">$49</p>
+        </div>
+
+        <form onsubmit="handleCheckoutUpgrade(event)" class="space-y-3">
+          <button id="checkout-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm shadow-lg transition">
+            Continue to Secure Stripe Checkout &rarr;
+          </button>
+          <p class="text-[11px] text-center text-slate-500">
+            Powered by Stripe &bull; 256-bit SSL encryption &bull; Cancel anytime.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ALUMNI OUTREACH ==================== -->
+  <div id="outreach-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="bg-slate-900 rounded-2xl max-w-lg w-full shadow-2xl border border-slate-700 overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-white text-sm">Gemini AI LinkedIn Alumni Outreach</h3>
+        <button onclick="document.getElementById('outreach-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="outreach-subtitle" class="text-xs text-slate-400">Generating a personalized LinkedIn message...</p>
+        <textarea id="outreach-text" rows="6" class="w-full p-3.5 text-sm text-slate-200 bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40"></textarea>
+        <div class="flex justify-end gap-2">
+          <button onclick="document.getElementById('outreach-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-700 text-sm font-semibold text-slate-300 hover:bg-slate-800">Close</button>
+          <button onclick="copyOutreachMessage()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold transition">Copy Message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LEGAL ==================== -->
+  <div id="legal-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="bg-slate-900 rounded-2xl max-w-lg w-full shadow-2xl border border-slate-700 overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="legal-modal-title" class="font-bold text-white text-base">Terms of Service</h3>
+        <button onclick="document.getElementById('legal-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="legal-modal-body" class="p-6 text-sm text-slate-300 leading-relaxed space-y-3"></div>
+      <div class="px-6 py-3 bg-slate-950 border-t border-slate-800 flex justify-end">
+        <button onclick="document.getElementById('legal-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm font-semibold shadow-2xl fade-in"></div>
+
+  <!-- ==================== FIREBASE + GEMINI APP LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ---------- ENVIRONMENT CONFIG ----------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const apiKey = ""; // Leave empty; runtime automatically injects the Gemini API key.
+
+    let app, auth, db;
+    let currentUser = null;
+    let unsubApps = null;
+    let lastWaitlistDocId = null;
+    let useLocalFallback = false;
+
+    const LOCAL_APPS_KEY = `internpilot_apps_${appId}`;
+    function loadLocalApps() {
+      try {
+        const raw = localStorage.getItem(LOCAL_APPS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+    function saveLocalApps() {
+      try {
+        localStorage.setItem(LOCAL_APPS_KEY, JSON.stringify(state.applications));
+      } catch { /* ignore storage quota errors */ }
+    }
+
+    // ---------- LIVE STRIPE PAYMENT LINKS ----------
+    const STRIPE_PAYMENT_LINKS = {
+      monthly: 'https://buy.stripe.com/eVq7sN50Ha9h1hqcuc9bO01',
+      season: 'https://buy.stripe.com/7sY28t3WD4OX9NWam49bO02'
+    };
+
+    // ---------- GLOBAL STATE ----------
+    const state = {
+      plan: 'free', // 'free' | 'monthly' | 'season'
+      atsTailorsUsed: 0,
+      freeLimit: 3,
+      selectedCheckoutPlan: 'season',
+      studentMajor: '',
+      applications: [],
+      masterResume: "• Built a full-stack web app for campus study groups using React and Node.js.\n• Optimized backend SQL queries to make the app faster for 300+ students.\n• Analyzed club event signup data and presented key growth metrics to leadership.",
+      presets: [
+        {
+          id: 'stripe',
+          company: 'Stripe',
+          role: 'Software Engineering Intern',
+          industry: 'Software',
+          location: 'North America',
+          remote: false,
+          visa: true,
+          posted: '14 mins ago',
+          skills: ['React', 'Node.js', 'SQL', 'REST APIs', 'Distributed Systems', 'Testing'],
+          jd: 'Build reliable distributed systems, REST APIs, and polished React interfaces. Experience with SQL, Node.js, testing, and high-availability web services is a strong plus.'
+        },
+        {
+          id: 'spotify',
+          company: 'Spotify',
+          role: 'Data & Product Analyst Intern',
+          industry: 'Product',
+          location: 'Europe',
+          remote: true,
+          visa: true,
+          posted: '32 mins ago',
+          skills: ['SQL', 'A/B Testing', 'Analytics', 'Metrics', 'Python', 'Data'],
+          jd: 'Analyze user engagement funnels, run A/B testing experiments, write SQL queries, and communicate product metrics clearly to cross-functional teams.'
+        },
+        {
+          id: 'janestreet',
+          company: 'Jane Street',
+          role: 'Quantitative Trading / Tech Intern',
+          industry: 'Finance',
+          location: 'North America',
+          remote: false,
+          visa: true,
+          posted: '48 mins ago',
+          skills: ['Python', 'Algorithms', 'Probability', 'Low-Latency', 'Systems'],
+          jd: 'Solve challenging probability, algorithmic, and systems performance problems. Strong interest in Python, low-latency computing, and collaborative problem solving.'
+        },
+        {
+          id: 'notion',
+          company: 'Notion',
+          role: 'Product Design Intern',
+          industry: 'Product',
+          location: 'Remote',
+          remote: true,
+          visa: false,
+          posted: '1 hr ago',
+          skills: ['React', 'Design Systems', 'Prototyping', 'Accessibility', 'Figma'],
+          jd: 'Craft intuitive interfaces, design systems, and interactive prototypes. Collaborate with engineers on accessibility, React implementation details, and usability testing.'
+        }
+      ]
+    };
+
+    // ---------- UI HELPERS ----------
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function copyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function setDbStatus(connected, label) {
+      const dot = document.getElementById('db-sync-dot');
+      const txt = document.getElementById('db-sync-label');
+      dot.className = `w-1.5 h-1.5 rounded-full ${connected ? 'bg-emerald-400' : 'bg-amber-400'}`;
+      txt.textContent = label;
+    }
+
+    // ---------- GEMINI API HELPER (WITH EXPONENTIAL BACKOFF) ----------
+    async function callGemini(prompt, generationConfig = undefined) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = { contents: [{ parts: [{ text: prompt }] }] };
+      if (generationConfig) payload.generationConfig = generationConfig;
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty AI response');
+          return text;
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+    }
+
+    // ---------- FIREBASE INITIALIZATION ----------
+    async function initFirebase() {
+      if (!firebaseConfig) {
+        setDbStatus(false, 'Local mode (no Firebase config)');
+        return;
+      }
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          currentUser = user;
+          if (!user) return;
+          updateAuthHeader(user);
+          setDbStatus(true, 'Synced with Firestore');
+          await loadUserProfile(user.uid);
+          subscribeToApplications(user.uid);
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setDbStatus(false, 'Database connection failed');
+      }
+    }
+
+    function updateAuthHeader(user) {
+      const btn = document.getElementById('header-auth-btn');
+      if (user && !user.isAnonymous && user.email) {
+        btn.textContent = user.email.split('@')[0];
+        btn.title = `Signed in as ${user.email} (click to switch/sign out)`;
+      } else {
+        btn.textContent = 'Sign In';
+      }
+    }
+
+    async function loadUserProfile(uid) {
+      if (!db) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'main');
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          state.plan = data.plan || 'free';
+          state.atsTailorsUsed = data.atsTailorsUsed || 0;
+          state.studentMajor = data.studentMajor || '';
+          if (data.masterResume !== undefined) state.masterResume = data.masterResume;
+          if (Array.isArray(data.syncedOffers) && data.syncedOffers.length > 0) {
+            state.presets = data.syncedOffers;
+          }
+        } else {
+          await setDoc(ref, {
+            plan: 'free',
+            atsTailorsUsed: 0,
+            studentMajor: '',
+            masterResume: state.masterResume,
+            createdAt: new Date().toISOString()
+          });
+        }
+        document.getElementById('master-resume-input').value = state.masterResume;
+        document.getElementById('profile-major-input').value = state.studentMajor;
+        refreshPresetDropdown();
+        renderAlertsFeed();
+        updateBillingUI();
+      } catch (err) {
+        console.error('Load profile error:', err);
+      }
+    }
+
+    window.saveStudentProfileMeta = async () => {
+      const major = document.getElementById('profile-major-input').value.trim();
+      state.studentMajor = major;
+      try {
+        await persistProfilePatch({ studentMajor: major });
+        showToast('Student profile saved!');
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    function refreshPresetDropdown() {
+      const select = document.getElementById('tailor-preset-select');
+      select.innerHTML = `<option value="">Load preset role...</option>` +
+        state.presets.map(j => `<option value="${j.id}">${j.company} — ${j.role}</option>`).join('');
+    }
+
+    async function persistProfilePatch(patch) {
+      if (!db || !currentUser) return;
+      const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+      await setDoc(ref, patch, { merge: true });
+    }
+
+    function subscribeToApplications(uid) {
+      if (unsubApps) unsubApps();
+      if (useLocalFallback || !db) {
+        state.applications = loadLocalApps();
+        renderTracker();
+        updateBillingUI();
+        return;
+      }
+      const colRef = collection(db, 'artifacts', appId, 'users', uid, 'applications');
+      unsubApps = onSnapshot(
+        colRef,
+        (snapshot) => {
+          state.applications = snapshot.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          saveLocalApps();
+          renderTracker();
+          updateBillingUI();
+        },
+        (err) => {
+          if (err && err.code === 'permission-denied') {
+            useLocalFallback = true;
+            setDbStatus(true, 'Local sync active');
+            state.applications = loadLocalApps();
+            renderTracker();
+            updateBillingUI();
+            return;
+          }
+          console.error('Tracker snapshot error:', err);
+          showToast('Error syncing tracker from Firestore.');
+        }
+      );
+    }
+
+    // ---------- WAITLIST (FIRESTORE) ----------
+    window.handleWaitlistSubmit = async function(e, source) {
+      e.preventDefault();
+      const emailEl = document.getElementById(`waitlist-email-${source}`);
+      const btnEl = document.getElementById(`waitlist-submit-${source}`);
+      const email = emailEl.value.trim();
+      if (!email) return;
+
+      const origText = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = 'Saving...';
+
+      try {
+        if (db && currentUser) {
+          const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'waitlist'), {
+            email,
+            source,
+            createdAt: new Date().toISOString()
+          });
+          lastWaitlistDocId = ref.id;
+        }
+        if (source === 'hero') {
+          document.getElementById('waitlist-confirmed-email').textContent = email;
+          document.getElementById('waitlist-container').classList.add('hidden');
+          document.getElementById('waitlist-success').classList.remove('hidden');
+        }
+        emailEl.value = '';
+        showToast('Waitlist spot saved to Firestore!');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not save email right now. Try again.');
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = origText;
+      }
+    };
+
+    window.handleBonusSubmit = async function(e) {
+      e.preventDefault();
+      const val = document.getElementById('waitlist-bonus-input').value.trim();
+      try {
+        if (val && db && currentUser && lastWaitlistDocId) {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'waitlist', lastWaitlistDocId);
+          await updateDoc(ref, { majorAndIndustry: val });
+        }
+        showToast('Saved! Opening your dashboard...');
+        window.switchMainView('app');
+      } catch (err) {
+        console.error('Bonus submit error:', err);
+        showToast('Could not save your major, opening dashboard...');
+        window.switchMainView('app');
+      }
+    };
+
+    // ---------- MASTER RESUME SAVE & PDF/TXT IMPORT ----------
+    window.handleResumeFileUpload = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('File too large (max 5 MB).');
+        e.target.value = '';
+        return;
+      }
+
+      try {
+        let extractedText = '';
+        if (file.type === 'text/plain' || file.name.toLowerCase().endsWith('.txt')) {
+          extractedText = await file.text();
+        } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          if (typeof pdfjsLib === 'undefined') {
+            showToast('PDF reader failed to load. Please paste text instead.');
+            return;
+          }
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const buffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+          const pages = [];
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            pages.push(content.items.map(item => item.str).join(' '));
+          }
+          extractedText = pages.join('\n\n').trim();
+        } else {
+          showToast('Unsupported file. Please upload a PDF or TXT file.');
+          return;
+        }
+
+        if (!extractedText) {
+          showToast('Could not extract text from that file.');
+          return;
+        }
+
+        document.getElementById('master-resume-input').value = extractedText;
+        state.masterResume = extractedText;
+        await window.saveMasterResume();
+        showToast(`Imported ${file.name} & updated match scores!`);
+      } catch (err) {
+        console.error('Resume import error:', err);
+        showToast('Failed to read file. Try pasting your resume text.');
+      } finally {
+        e.target.value = '';
+      }
+    };
+
+    window.saveMasterResume = async () => {
+      const text = document.getElementById('master-resume-input').value.trim();
+      state.masterResume = text;
+      const btn = document.getElementById('save-resume-btn');
+      btn.textContent = 'Saving...';
+      try {
+        await persistProfilePatch({ masterResume: text, updatedAt: new Date().toISOString() });
+        renderAlertsFeed();
+        showToast('Master resume saved & match scores updated!');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to save master resume.');
+      } finally {
+        btn.textContent = 'Save Resume';
+      }
+    };
+    // ---------- SUPPLY & DEMAND MATCHING ENGINE ----------
+    function computeMatch(job, resumeText) {
+      const cleanResume = (resumeText || '').toLowerCase();
+      const skills = Array.isArray(job.skills) && job.skills.length > 0
+        ? job.skills
+        : ['Communication', 'Teamwork', 'Problem Solving'];
+
+      if (!cleanResume.trim()) {
+        return { score: 0, matched: [], missing: skills, hasResume: false };
+      }
+
+      const matched = [];
+      const missing = [];
+      skills.forEach(skill => {
+        const sLower = skill.toLowerCase();
+        const tokens = sLower.split(/[\s/]+/).filter(t => t.length >= 2);
+        const isHit = cleanResume.includes(sLower) || (tokens.length > 0 && tokens.every(t => cleanResume.includes(t)));
+        if (isHit) matched.push(skill);
+        else missing.push(skill);
+      });
+
+      const score = Math.round((matched.length / skills.length) * 100);
+      return { score, matched, missing, hasResume: true };
+    }
+
+    function getMatchBadgeClasses(score) {
+      if (score >= 75) return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+      if (score >= 50) return 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+      return 'bg-rose-500/15 text-rose-300 border-rose-500/40';
+    }
+
+    window.syncLiveOffers = async () => {
+      const btn = document.getElementById('sync-offers-btn');
+      const query = document.getElementById('sync-query-input').value.trim();
+      const major = document.getElementById('profile-major-input').value.trim() || state.studentMajor || 'Computer Science / Business';
+      const locationFilter = document.getElementById('filter-location').value;
+      const visaOnly = document.getElementById('filter-visa').checked;
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span><span>Syncing...</span>`;
+
+      try {
+        const prompt = `Generate 5 realistic, fresh Summer 2027 internship opportunities for a university student.
+Student major: ${major}
+Search focus: ${query || 'Tech, Product, Data, or Finance'}
+Location preference: ${locationFilter === 'all' ? 'Global (North America, Europe, Remote)' : locationFilter}
+Visa sponsorship required: ${visaOnly ? 'Yes (all must offer sponsorship)' : 'Mix of yes and no'}
+
+For each internship provide:
+- id (short unique slug)
+- company (real well-known company or top startup)
+- role (exact internship title)
+- industry (one of: Software, Finance, Product, Data)
+- location (one of: North America, Europe, Remote)
+- remote (boolean)
+- visa (boolean)
+- posted (e.g., "6 mins ago", "22 mins ago")
+- skills (array of 5 to 6 concise required skills/keywords)
+- jd (2-3 crisp sentences describing responsibilities and tech/skills required)`;
+
+        const raw = await callGemini(prompt, {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                id: { type: 'STRING' },
+                company: { type: 'STRING' },
+                role: { type: 'STRING' },
+                industry: { type: 'STRING' },
+                location: { type: 'STRING' },
+                remote: { type: 'BOOLEAN' },
+                visa: { type: 'BOOLEAN' },
+                posted: { type: 'STRING' },
+                skills: { type: 'ARRAY', items: { type: 'STRING' } },
+                jd: { type: 'STRING' }
+              },
+              required: ['id', 'company', 'role', 'industry', 'location', 'remote', 'visa', 'posted', 'skills', 'jd']
+            }
+          }
+        });
+
+        const synced = JSON.parse(raw);
+        if (Array.isArray(synced) && synced.length > 0) {
+          state.presets = synced;
+          await persistProfilePatch({ syncedOffers: synced, lastSyncedAt: new Date().toISOString() });
+          refreshPresetDropdown();
+          renderAlertsFeed();
+          showToast(`Synced ${synced.length} fresh internships to your feed!`);
+        }
+      } catch (err) {
+        const isAuthError = err && String(err.message || '').includes('403');
+        if (isAuthError) {
+          const fallbackOffers = [
+            {
+              id: 'datadog-swe',
+              company: 'Datadog',
+              role: 'Software Engineering Intern',
+              industry: 'Software',
+              location: locationFilter === 'Europe' ? 'Europe' : 'North America',
+              remote: locationFilter === 'Remote',
+              visa: true,
+              posted: '5 mins ago',
+              skills: ['React', 'Node.js', 'SQL', 'Distributed Systems', 'Python'],
+              jd: 'Build real-time observability dashboards and scalable backend ingestion pipelines. Work closely with senior engineers on API reliability and performance.'
+            },
+            {
+              id: 'mistral-ai',
+              company: 'Mistral AI',
+              role: 'Applied AI & Data Intern',
+              industry: 'Data',
+              location: locationFilter === 'North America' ? 'North America' : 'Europe',
+              remote: true,
+              visa: true,
+              posted: '18 mins ago',
+              skills: ['Python', 'SQL', 'Analytics', 'Machine Learning', 'APIs'],
+              jd: 'Evaluate LLM applications, build automated benchmarking pipelines, and collaborate with product teams to improve developer workflows.'
+            },
+            {
+              id: 'figma-pm',
+              company: 'Figma',
+              role: 'Product Management Intern',
+              industry: 'Product',
+              location: 'Remote',
+              remote: true,
+              visa: !visaOnly ? false : true,
+              posted: '29 mins ago',
+              skills: ['Metrics', 'A/B Testing', 'Analytics', 'User Research', 'SQL'],
+              jd: 'Partner with design and engineering to define feature specs, analyze product metrics, and ship collaborative tools for millions of users.'
+            },
+            {
+              id: 'citadel-tech',
+              company: 'Citadel Securities',
+              role: 'Quantitative Engineering Intern',
+              industry: 'Finance',
+              location: locationFilter === 'Europe' ? 'Europe' : 'North America',
+              remote: false,
+              visa: true,
+              posted: '41 mins ago',
+              skills: ['Python', 'Algorithms', 'Systems', 'Low-Latency', 'SQL'],
+              jd: 'Design low-latency research tools and high-throughput data systems powering global trading desks.'
+            }
+          ];
+          state.presets = fallbackOffers;
+          refreshPresetDropdown();
+          renderAlertsFeed();
+          showToast('Demo offers synced (Gemini API key unavailable in preview).');
+        } else {
+          console.error('Sync offers error:', err);
+          showToast('Could not sync live offers right now. Please try again.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg><span>Sync Live Offers</span>`;
+      }
+    };
+
+    window.renderAlertsFeed = () => {
+      const industry = document.getElementById('filter-industry').value;
+      const location = document.getElementById('filter-location').value;
+      const visaOnly = document.getElementById('filter-visa').checked;
+      const highMatchOnly = document.getElementById('filter-high-match').checked;
+      const query = (document.getElementById('sync-query-input')?.value || '').trim().toLowerCase();
+
+      const resumeText = document.getElementById('master-resume-input')?.value || state.masterResume || '';
+      const emptyBanner = document.getElementById('alerts-empty-resume-banner');
+      if (!resumeText.trim()) emptyBanner.classList.remove('hidden');
+      else emptyBanner.classList.add('hidden');
+
+      const enriched = state.presets
+        .map(job => ({ ...job, match: computeMatch(job, resumeText) }))
+        .sort((a, b) => b.match.score - a.match.score);
+
+      const filtered = enriched.filter(job => {
+        if (industry !== 'all' && job.industry !== industry) return false;
+        if (location === 'Remote' && !job.remote) return false;
+        if (location !== 'all' && location !== 'Remote' && job.location !== location) return false;
+        if (visaOnly && !job.visa) return false;
+        if (highMatchOnly && job.match.score < 75) return false;
+        if (query) {
+          const hay = `${job.company} ${job.role} ${job.jd} ${(job.skills || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('alerts-feed');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-400">No internships match those filters. Try clicking <strong>Sync Live Offers</strong> or loosening your filters.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(job => {
+        const matchClasses = job.match.hasResume
+          ? getMatchBadgeClasses(job.match.score)
+          : 'bg-slate-800 text-slate-400 border-slate-700';
+        const matchLabel = job.match.hasResume ? `${job.match.score}% Match` : 'No Resume';
+
+        return `
+        <div class="glass-card rounded-2xl p-5 hover:border-brand-500/40 transition space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base sm:text-lg font-bold text-white">${job.company} — ${job.role}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${matchClasses}">${matchLabel}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-500/15 text-brand-300 border border-brand-500/30">${job.industry}</span>
+                ${job.visa
+                  ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Visa Sponsor</span>`
+                  : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400">No Sponsorship</span>`}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400">
+                ${job.location}${job.remote ? ' (Remote)' : ''} &bull; <span class="text-brand-400 font-semibold">${job.posted}</span>
+              </p>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">${job.jd}</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button onclick="tailorAndTrackPreset('${job.id}')" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold shadow transition whitespace-nowrap">
+                Tailor &amp; Track
+              </button>
+              <button onclick="savePresetToTracker('${job.id}')" class="px-3.5 py-2 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+                Save Only
+              </button>
+            </div>
+          </div>
+
+          <!-- Matched & Missing Skills Breakdown -->
+          <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-slate-500 font-semibold mr-1">Matched:</span>
+            ${job.match.matched.length > 0
+              ? job.match.matched.map(s => `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-medium">${s}</span>`).join('')
+              : `<span class="text-slate-500 italic">None yet</span>`}
+            <span class="text-slate-500 font-semibold ml-2 mr-1">Missing:</span>
+            ${job.match.missing.length > 0
+              ? job.match.missing.map(s => `<span class="px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-300 border border-rose-500/20 font-medium">${s}</span>`).join('')
+              : `<span class="text-emerald-400 font-medium">All covered!</span>`}
+          </div>
+        </div>
+      `;
+      }).join('');
+    };
+
+    window.tailorAndTrackPreset = async (id) => {
+      const job = state.presets.find(j => j.id === id);
+      if (!job) return;
+      const resumeText = document.getElementById('master-resume-input')?.value || state.masterResume || '';
+      const match = computeMatch(job, resumeText);
+
+      // Save to tracker (deduplicated)
+      const exists = state.applications.some(
+        a => a.company.toLowerCase() === job.company.toLowerCase() && a.role.toLowerCase() === job.role.toLowerCase()
+      );
+      if (!exists && db && currentUser) {
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'applications'), {
+            company: job.company,
+            role: job.role,
+            location: `${job.location}${job.remote ? ' (Remote)' : ''}`,
+            matchScore: match.hasResume ? match.score : null,
+            deadline: 'Rolling',
+            status: 'Saved',
+            createdAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      document.getElementById('target-jd-input').value = `${job.company} — ${job.role}\nRequired Skills: ${(job.skills || []).join(', ')}\n\n${job.jd}`;
+      window.switchDashTab('tailor');
+      showToast(exists ? `Loaded ${job.company} into ATS Tailor.` : `Tracked ${job.company} & loaded into ATS Tailor!`);
+    };
+
+    window.openTailorForPreset = window.tailorAndTrackPreset;
+
+    window.loadPresetJD = () => {
+      const id = document.getElementById('tailor-preset-select').value;
+      if (!id) return;
+      const job = state.presets.find(j => j.id === id);
+      if (job) document.getElementById('target-jd-input').value = `${job.company} — ${job.role}\nRequired Skills: ${(job.skills || []).join(', ')}\n\n${job.jd}`;
+    };
+
+    window.savePresetToTracker = async (id) => {
+      const job = state.presets.find(j => j.id === id);
+      if (!job || !db || !currentUser) return;
+      const exists = state.applications.some(
+        a => a.company.toLowerCase() === job.company.toLowerCase() && a.role.toLowerCase() === job.role.toLowerCase()
+      );
+      if (exists) {
+        showToast(`${job.company} is already in your tracker!`);
+        return;
+      }
+      const resumeText = document.getElementById('master-resume-input')?.value || state.masterResume || '';
+      const match = computeMatch(job, resumeText);
+      try {
+        await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'applications'), {
+          company: job.company,
+          role: job.role,
+          location: `${job.location}${job.remote ? ' (Remote)' : ''}`,
+          matchScore: match.hasResume ? match.score : null,
+          deadline: 'Rolling',
+          status: 'Saved',
+          createdAt: new Date().toISOString()
+        });
+        showToast(`Saved ${job.company} to Firestore tracker!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to save application.');
+      }
+    };
+
+    // ---------- APPLICATION TRACKER CRUD ----------
+    function renderTracker() {
+      const tbody = document.getElementById('tracker-tbody');
+      document.getElementById('tracker-count-badge').textContent = state.applications.length;
+
+      if (state.applications.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-10 text-center text-slate-400">No tracked applications yet. Click <strong>Tailor &amp; Track</strong> on any offer or <strong>+ Add Application</strong>.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.applications.map(app => {
+        const hasScore = typeof app.matchScore === 'number';
+        const scoreBadge = hasScore
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold border ${getMatchBadgeClasses(app.matchScore)}">${app.matchScore}%</span>`
+          : `<span class="text-xs text-slate-500">—</span>`;
+
+        return `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="px-5 py-4">
+            <div class="font-bold text-white">${app.company}</div>
+            <div class="text-xs text-slate-400">${app.role}</div>
+          </td>
+          <td class="px-5 py-4 text-xs text-slate-300 whitespace-nowrap">${app.location || 'Global'}</td>
+          <td class="px-5 py-4 whitespace-nowrap">${scoreBadge}</td>
+          <td class="px-5 py-4 text-xs sm:text-sm text-slate-300 whitespace-nowrap">${app.deadline || 'Rolling'}</td>
+          <td class="px-5 py-4">
+            <select onchange="updateAppStatus('${app.id}', this.value)"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900 text-white focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+              ${['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'].map(s => `<option value="${s}" ${app.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-5 py-4 text-right whitespace-nowrap space-x-1.5">
+            <button onclick="generateAlumniDM('${app.company}', '${app.role}')" class="px-3 py-1.5 rounded-lg bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/30 text-brand-300 text-xs font-semibold transition">
+              Generate Alumni DM
+            </button>
+            <button onclick="deleteApplication('${app.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:border-rose-500/50 hover:text-rose-400 text-slate-400 text-xs font-semibold transition" title="Delete">
+              &times;
+            </button>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    // ---------- GEMINI AI ATS RESUME TAILOR ----------
+    window.runGeminiATSTailor = async () => {
+      if (state.plan === 'free' && state.atsTailorsUsed >= state.freeLimit) {
+        showToast('Free limit reached (3/3). Upgrade to Pro for unlimited tailoring.');
+        window.openCheckoutModal('season');
+        return;
+      }
+
+      const resume = document.getElementById('master-resume-input').value.trim();
+      const jd = document.getElementById('target-jd-input').value.trim();
+      if (!resume || !jd) {
+        showToast('Please enter both your master resume and a job description.');
+        return;
+      }
+
+      const btn = document.getElementById('run-tailor-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> Analyzing with Gemini...`;
+
+      try {
+        const prompt = `You are an honest, expert ATS resume coach for university students.
+Analyze the student's MASTER RESUME against the TARGET JOB DESCRIPTION.
+Rules:
+- NEVER fabricate fake experience, tools, or metrics not implied by the resume.
+- Identify 4 to 8 important ATS keywords from the job description that are missing or under-emphasized.
+- Rewrite 3 to 5 crisp, high-impact resume bullet points incorporating those keywords naturally.
+- Provide an estimated ATS match score (0 to 100).
+
+MASTER RESUME:
+${resume}
+
+TARGET JOB DESCRIPTION:
+${jd}`;
+
+        const raw = await callGemini(prompt, {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              matchScore: { type: 'INTEGER' },
+              missingKeywords: { type: 'ARRAY', items: { type: 'STRING' } },
+              rewrittenBullets: { type: 'ARRAY', items: { type: 'STRING' } },
+              summary: { type: 'STRING' }
+            },
+            required: ['matchScore', 'missingKeywords', 'rewrittenBullets', 'summary']
+          }
+        });
+
+        const result = JSON.parse(raw);
+
+        // Render result
+        const badge = document.getElementById('tailor-score-badge');
+        badge.textContent = `ATS Match: ${result.matchScore}%`;
+        badge.classList.remove('hidden');
+
+        document.getElementById('tailor-keywords-list').innerHTML = result.missingKeywords
+          .map(kw => `<span class="keyword-hl text-xs">${kw}</span>`)
+          .join('');
+
+        document.getElementById('tailor-bullets-output').innerHTML = result.rewrittenBullets
+          .map(b => `<li class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">&bull; ${b}</li>`)
+          .join('');
+
+        document.getElementById('tailor-summary-note').textContent = result.summary;
+        document.getElementById('tailor-result-card').classList.remove('hidden');
+
+        // Persist usage increment in Firestore
+        state.atsTailorsUsed += 1;
+        state.masterResume = resume;
+        await persistProfilePatch({
+          atsTailorsUsed: state.atsTailorsUsed,
+          masterResume: state.masterResume
+        });
+        updateBillingUI();
+        showToast('Resume tailored by Gemini AI!');
+      } catch (err) {
+        console.error('Gemini tailor error:', err);
+        showToast('AI request failed. Please try again in a moment.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg><span>Tailor Resume with AI</span>`;
+      }
+    };
+
+    window.copyTailoredBullets = () => {
+      const text = Array.from(document.querySelectorAll('#tailor-bullets-output li')).map(li => li.textContent.trim()).join('\n');
+      copyText(text, 'Tailored bullets copied!');
+    };
+
+    window.runCoverLetterGenerator = async () => {
+      const resume = document.getElementById('master-resume-input').value.trim();
+      const jd = document.getElementById('target-jd-input').value.trim();
+      if (!resume || !jd) {
+        showToast('Please enter both your master resume and a job description.');
+        return;
+      }
+
+      const btn = document.getElementById('run-cover-letter-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full"></span><span>Writing...</span>`;
+
+      const card = document.getElementById('cover-letter-card');
+      const output = document.getElementById('cover-letter-output');
+      card.classList.remove('hidden');
+      output.value = 'Drafting your tailored cover letter with Gemini AI...';
+
+      try {
+        const prompt = `You are a concise, authentic career coach for university students.
+Write a crisp, compelling, non-generic cover letter (under 280 words) using ONLY the real experience from the MASTER RESUME tailored to the TARGET JOB DESCRIPTION.
+Do NOT invent fake metrics or roles. Use clean placeholders like [Your Name] and [Hiring Team] where needed.
+
+MASTER RESUME:
+${resume}
+
+TARGET JOB DESCRIPTION:
+${jd}`;
+        const text = await callGemini(prompt);
+        output.value = text.trim();
+        showToast('Cover letter generated!');
+      } catch (err) {
+        const isAuthError = err && String(err.message || '').includes('403');
+        if (isAuthError) {
+          const firstLine = jd.split('\n')[0] || 'this internship';
+          output.value = `Dear Hiring Team,\n\nI am excited to apply for ${firstLine}. As a motivated student with hands-on experience drawn directly from my resume, I enjoy turning complex problems into clean, measurable results.\n\nHighlights from my background include:\n${resume.split('\n').slice(0, 3).join('\n')}\n\nI would welcome the opportunity to bring this energy and curiosity to your team.\n\nBest regards,\n[Your Name]`;
+          showToast('Draft cover letter generated (demo mode).');
+        } else {
+          console.error('Cover letter error:', err);
+          output.value = '';
+          showToast('Could not generate cover letter right now.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg><span>1-Click Cover Letter</span>`;
+      }
+    };
+
+    window.copyCoverLetter = () => {
+      copyText(document.getElementById('cover-letter-output').value, 'Cover letter copied!');
+    };
+
+    window.handleAddApplication = async (e) => {
+      e.preventDefault();
+      const company = document.getElementById('new-app-company').value.trim();
+      const role = document.getElementById('new-app-role').value.trim();
+      const deadline = document.getElementById('new-app-deadline').value.trim() || 'Rolling';
+      const status = document.getElementById('new-app-status').value;
+      if (!company || !role) return;
+
+      const newApp = {
+        company,
+        role,
+        location: 'Global',
+        matchScore: null,
+        deadline,
+        status,
+        createdAt: new Date().toISOString()
+      };
+
+      if (useLocalFallback || !db || !currentUser) {
+        state.applications.unshift({ id: `local_${Date.now()}`, ...newApp });
+        saveLocalApps();
+        renderTracker();
+        updateBillingUI();
+        e.target.reset();
+        document.getElementById('add-app-form').classList.add('hidden');
+        showToast(`Added ${company} to tracker.`);
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'applications'), newApp);
+        e.target.reset();
+        document.getElementById('add-app-form').classList.add('hidden');
+        showToast(`Added ${company} to Firestore tracker.`);
+      } catch (err) {
+        console.error(err);
+        showToast('Could not add application.');
+      }
+    };
+
+    window.updateAppStatus = async (id, status) => {
+      if (useLocalFallback || !db || !currentUser || String(id).startsWith('local_')) {
+        const target = state.applications.find(a => a.id === id);
+        if (target) target.status = status;
+        saveLocalApps();
+        renderTracker();
+        showToast(`Status updated to ${status}`);
+        return;
+      }
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'applications', id), { status });
+        showToast(`Status updated to ${status}`);
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to update status.');
+      }
+    };
+
+    window.deleteApplication = async (id) => {
+      if (useLocalFallback || !db || !currentUser || String(id).startsWith('local_')) {
+        state.applications = state.applications.filter(a => a.id !== id);
+        saveLocalApps();
+        renderTracker();
+        updateBillingUI();
+        showToast('Application removed.');
+        return;
+      }
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'applications', id));
+        showToast('Application removed.');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to delete application.');
+      }
+    };
+
+    // ---------- GEMINI LINKEDIN ALUMNI OUTREACH ----------
+    window.generateAlumniDM = async (company, role) => {
+      document.getElementById('outreach-subtitle').textContent = `Generating a personalized LinkedIn message for ${company} (${role})...`;
+      document.getElementById('outreach-text').value = 'Writing with Gemini AI...';
+      document.getElementById('outreach-modal').classList.remove('hidden');
+
+      try {
+        const prompt = `Write a concise, natural, non-pushy LinkedIn connection note (under 90 words) from a university student applying to the "${role}" internship at "${company}", reaching out to a fellow alum working there. Include placeholders like [Name] and [Your University]. No hashtags, no cheesy buzzwords.`;
+        const text = await callGemini(prompt);
+        document.getElementById('outreach-subtitle').textContent = `Ready to send to a ${company} alum:`;
+        document.getElementById('outreach-text').value = text.trim();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('outreach-subtitle').textContent = 'Could not reach Gemini AI right now.';
+        document.getElementById('outreach-text').value = `Hi [Name],\n\nI'm a student at [Your University] and just applied for the ${role} role at ${company}. Would love to connect and hear briefly about your experience on the team!\n\nBest,\n[Your Name]`;
+      }
+    };
+
+    window.copyOutreachMessage = () => {
+      copyText(document.getElementById('outreach-text').value, 'Alumni DM copied!');
+    };
+
+    // ---------- BILLING & STRIPE CHECKOUT ----------
+    window.openCheckoutModal = (plan) => {
+      state.selectedCheckoutPlan = plan;
+      document.getElementById('checkout-plan-title').textContent = plan === 'monthly' ? 'Pro Monthly' : 'Season Pass (3 Months)';
+      document.getElementById('checkout-plan-price').textContent = plan === 'monthly' ? '$19/mo' : '$49';
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    };
+
+    window.handleCheckoutUpgrade = (e) => {
+      e.preventDefault();
+      const targetUrl = STRIPE_PAYMENT_LINKS[state.selectedCheckoutPlan] || STRIPE_PAYMENT_LINKS.season;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      document.getElementById('checkout-modal').classList.add('hidden');
+      showToast('Redirecting to secure Stripe Checkout...');
+    };
+
+    window.downgradeToFreeForTest = async () => {
+      try {
+        state.plan = 'free';
+        await persistProfilePatch({ plan: 'free' });
+        updateBillingUI();
+        showToast('Plan reset to Free for testing.');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not reset plan.');
+      }
+    };
+
+    function updateBillingUI() {
+      const isPro = state.plan !== 'free';
+      const label = state.plan === 'season' ? 'Pro — Season Pass' : state.plan === 'monthly' ? 'Pro — Monthly' : 'Free Plan';
+      document.getElementById('header-plan-badge').textContent = label;
+      document.getElementById('billing-plan-name').textContent = label;
+      document.getElementById('billing-apps-text').textContent = `${state.applications.length} / Unlimited`;
+      document.getElementById('billing-downgrade-btn').classList.toggle('hidden', !isPro);
+
+      if (isPro) {
+        document.getElementById('billing-plan-sub').textContent = state.plan === 'season'
+          ? '$49 one-time (3 months) • Unlimited Gemini AI tailors active.'
+          : '$19/mo • Unlimited Gemini AI tailors active.';
+        document.getElementById('sidebar-usage-text').textContent = `${state.atsTailorsUsed} / Unlimited`;
+        document.getElementById('sidebar-usage-bar').style.width = '20%';
+        document.getElementById('sidebar-plan-desc').textContent = `${label} active — unlimited tailoring.`;
+        document.getElementById('sidebar-upgrade-btn').classList.add('hidden');
+        document.getElementById('billing-usage-text').textContent = `${state.atsTailorsUsed} / Unlimited`;
+        document.getElementById('billing-usage-bar').style.width = '20%';
+        document.getElementById('billing-usage-note').textContent = 'Unlimited Gemini AI tailoring enabled on your plan.';
+        document.getElementById('billing-primary-btn').textContent = 'Switch Plan';
+      } else {
+        const pct = Math.min(100, Math.round((state.atsTailorsUsed / state.freeLimit) * 100));
+        const left = Math.max(0, state.freeLimit - state.atsTailorsUsed);
+        document.getElementById('sidebar-usage-text').textContent = `${state.atsTailorsUsed} / ${state.freeLimit}`;
+        document.getElementById('sidebar-usage-bar').style.width = `${pct}%`;
+        document.getElementById('sidebar-plan-desc').textContent = `Free Plan • ${left} tailor${left === 1 ? '' : 's'} left.`;
+        document.getElementById('sidebar-upgrade-btn').classList.remove('hidden');
+        document.getElementById('billing-usage-text').textContent = `${state.atsTailorsUsed} / ${state.freeLimit}`;
+        document.getElementById('billing-usage-bar').style.width = `${pct}%`;
+        document.getElementById('billing-usage-note').textContent = `${left} free Gemini AI resume tailor${left === 1 ? '' : 's'} remaining.`;
+      }
+    }
+
+    // ---------- NAVIGATION & LEGAL ----------
+    window.switchMainView = (view) => {
+      const landing = document.getElementById('view-landing');
+      const appEl = document.getElementById('view-app');
+      const btnLanding = document.getElementById('nav-landing-btn');
+      const btnApp = document.getElementById('nav-app-btn');
+
+      if (view === 'landing') {
+        landing.classList.remove('hidden');
+        appEl.classList.add('hidden');
+        btnLanding.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-slate-800 text-white shadow-sm';
+        btnApp.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white flex items-center gap-1.5';
+      } else {
+        landing.classList.add('hidden');
+        appEl.classList.remove('hidden');
+        btnApp.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-slate-800 text-white shadow-sm flex items-center gap-1.5';
+        btnLanding.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.switchDashTab = (tab) => {
+      document.querySelectorAll('.dash-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.dash-tab').forEach(b => {
+        b.className = 'dash-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:bg-slate-800/70 hover:text-white border border-transparent';
+      });
+      document.getElementById(`tab-${tab}`).className = 'dash-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-brand-600/20 text-brand-300 border border-brand-500/30';
+    };
+
+    window.openLegalModal = (type) => {
+      const content = {
+        terms: {
+          title: 'Terms of Service',
+          html: `<p>Welcome to <strong>Primus AI</strong>. Use this service solely for lawful internship and job search activities.</p><p>You retain full ownership of your resume text and application data.</p>`
+        },
+        privacy: {
+          title: 'Privacy Policy',
+          html: `<p>Your waitlist email, master resume, tracked applications, and plan status are stored securely in Firebase Firestore tied to your account ID.</p><p>We <strong>never</strong> sell student data to third parties or recruiters.</p>`
+        },
+        refund: {
+          title: 'Refund Policy',
+          html: `<p>If you are not satisfied with Pro Monthly or the Season Pass, contact us within <strong>7 days</strong> for a full, no-questions-asked refund.</p>`
+        }
+      }[type];
+      document.getElementById('legal-modal-title').textContent = content.title;
+      document.getElementById('legal-modal-body').innerHTML = content.html;
+      document.getElementById('legal-modal').classList.remove('hidden');
+    };
+
+    window.showToast = showToast;
+
+    // ---------- BOOT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshPresetDropdown();
+      document.getElementById('master-resume-input').value = state.masterResume;
+      window.renderAlertsFeed();
+      renderTracker();
+      updateBillingUI();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
