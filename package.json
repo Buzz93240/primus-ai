@@ -1,0 +1,1 @@
+{ "name": "primus-ai", "version": "1.0.0", "description": "Primus AI - Internship Copilot", "dependencies": { "firebase-admin": "^12.0.0", "stripe": "^16.0.0" } }
